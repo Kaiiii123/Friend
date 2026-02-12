@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valentine's Day Greeting</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&amp;family=Quicksand:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+    
+    .valentine-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    /* Cover Page Styles */
+    .cover-page {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      z-index: 20;
+    }
+    
+    .cover-page.hidden {
+      opacity: 0;
+      transform: scale(1.1);
+      pointer-events: none;
+    }
+    
+    /* Message Page Styles */
+    .message-page {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 0.8s ease 0.3s, transform 0.8s ease 0.3s;
+      z-index: 10;
+    }
+    
+    .message-page.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+    
+    /* Floating Hearts Animation */
+    .floating-heart {
+      position: absolute;
+      animation: floatUp linear infinite;
+      opacity: 0.7;
+      filter: drop-shadow(0 0 8px rgba(255, 150, 180, 0.5));
+    }
+    
+    @keyframes floatUp {
+      0% { transform: translateY(100%) rotate(0deg) scale(0.5); opacity: 0; }
+      10% { opacity: 0.7; }
+      90% { opacity: 0.7; }
+      100% { transform: translateY(-100%) rotate(360deg) scale(1); opacity: 0; }
+    }
+    
+    /* Sparkle Animation */
+    .sparkle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      animation: sparkle 2s ease-in-out infinite;
+    }
+    
+    @keyframes sparkle {
+      0%, 100% { opacity: 0; transform: scale(0); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+    
+    /* Bokeh Effect */
+    .bokeh {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(1px);
+      animation: bokehFloat 8s ease-in-out infinite;
+    }
+    
+    @keyframes bokehFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-20px) scale(1.1); }
+    }
+    
+    /* Button Glow Animation */
+    .glow-button {
+      position: relative;
+      padding: 18px 36px;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      box-shadow: 
+        0 4px 15px rgba(219, 112, 147, 0.4),
+        0 0 30px rgba(255, 182, 193, 0.3),
+        inset 0 2px 4px rgba(255, 255, 255, 0.4);
+    }
+    
+    .glow-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      animation: shimmer 3s infinite;
+    }
+    
+    @keyframes shimmer {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+    
+    .glow-button:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 
+        0 6px 25px rgba(219, 112, 147, 0.5),
+        0 0 40px rgba(255, 182, 193, 0.4),
+        inset 0 2px 4px rgba(255, 255, 255, 0.5);
+    }
+    
+    /* Button Sparkles */
+    .button-sparkle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: buttonSparkle 1.5s ease-in-out infinite;
+    }
+    
+    @keyframes buttonSparkle {
+      0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1) rotate(180deg); }
+    }
+    
+    /* Glass Card */
+    .glass-card {
+      background: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.1) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 24px;
+      box-shadow: 
+        0 8px 32px rgba(180, 100, 120, 0.2),
+        0 0 60px rgba(255, 182, 193, 0.15),
+        inset 0 1px 2px rgba(255,255,255,0.3);
+    }
+    
+    /* Falling Petals */
+    .petal {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: linear-gradient(135deg, #ffb6c1, #ff69b4);
+      border-radius: 50% 0 50% 50%;
+      animation: fall linear infinite;
+      opacity: 0.6;
+      filter: drop-shadow(0 2px 4px rgba(255, 105, 180, 0.3));
+    }
+    
+    @keyframes fall {
+      0% { transform: translateY(-10%) rotate(0deg) translateX(0); opacity: 0; }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(110%) rotate(720deg) translateX(50px); opacity: 0; }
+    }
+    
+    /* Decorative Divider */
+    .heart-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 16px 0;
+    }
+    
+    .divider-line {
+      width: 50px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(219, 112, 147, 0.5), transparent);
+    }
+    
+    /* Light Flares */
+    .light-flare {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(40px);
+      animation: flare 6s ease-in-out infinite;
+    }
+    
+    @keyframes flare {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+    
+    /* Corner Florals */
+    .floral-corner {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      opacity: 0.8;
+    }
+    
+    /* Gold Foil Accent */
+    .gold-accent {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      animation: goldShimmer 3s ease-in-out infinite;
+    }
+    
+    @keyframes goldShimmer {
+      0%, 100% { opacity: 0.3; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    
+    /* Envelope Icon Animation */
+    .envelope-float {
+      animation: envelopeFloat 4s ease-in-out infinite;
+    }
+    
+    @keyframes envelopeFloat {
+      0%, 100% { transform: translateY(0) rotate(-5deg); }
+      50% { transform: translateY(-10px) rotate(5deg); }
+    }
+    
+    /* Ribbon Animation */
+    .ribbon-sway {
+      animation: ribbonSway 3s ease-in-out infinite;
+    }
+    
+    @keyframes ribbonSway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    
+    /* Cloud Background */
+    .cloud {
+      position: absolute;
+      background: radial-gradient(ellipse, rgba(255,255,255,0.4) 0%, transparent 70%);
+      border-radius: 50%;
+      filter: blur(30px);
+      animation: cloudDrift 20s ease-in-out infinite;
+    }
+    
+    @keyframes cloudDrift {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(30px); }
+    }
+    
+    /* Title Font */
+    .title-font {
+      font-family: 'Cormorant Garamond', serif;
+    }
+    
+    .body-font {
+      font-family: 'Quicksand', sans-serif;
+    }
+    
+    /* Pulse animation for CTA */
+    .pulse-ring {
+      position: absolute;
+      border-radius: 50px;
+      animation: pulseRing 2s ease-out infinite;
+    }
+    
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div class="valentine-container" id="main-container"><!-- Cover Page -->
+   <div class="cover-page" id="cover-page"><!-- Gradient Background -->
+    <div class="absolute inset-0" id="cover-bg" style="background: linear-gradient(165deg, #ffd1dc 0%, #ffb6c1 25%, #db7093 50%, #c71585 75%, #8b0a50 100%);"></div><!-- Light Flares -->
+    <div class="light-flare" style="top: 10%; left: 20%; width: 200px; height: 200px; background: rgba(255, 218, 233, 0.6);"></div>
+    <div class="light-flare" style="bottom: 20%; right: 10%; width: 150px; height: 150px; background: rgba(255, 182, 193, 0.5); animation-delay: -3s;"></div>
+    <div class="light-flare" style="top: 40%; right: 30%; width: 100px; height: 100px; background: rgba(255, 240, 245, 0.4); animation-delay: -1.5s;"></div><!-- Bokeh Lights -->
+    <div id="bokeh-container"></div><!-- Gold Sparkles -->
+    <div id="gold-sparkles"></div><!-- Floating Hearts -->
+    <div id="floating-hearts"></div><!-- Corner Florals -->
+    <div class="floral-corner" style="top: 0; left: 0; transform: rotate(0deg);">
+     <svg viewbox="0 0 120 120" fill="none"><path d="M10 60 Q30 20 60 10 Q40 30 35 55 Q30 40 10 60" fill="rgba(255,182,193,0.6)" /> <path d="M5 45 Q20 15 50 5 Q30 20 25 40 Q18 28 5 45" fill="rgba(219,112,147,0.5)" /> <path d="M15 75 Q35 45 70 20 Q50 40 45 60 Q38 50 15 75" fill="rgba(255,105,180,0.4)" /> <circle cx="20" cy="35" r="3" fill="rgba(255,215,0,0.7)" /> <circle cx="35" cy="25" r="2" fill="rgba(255,215,0,0.6)" /> <circle cx="28" cy="50" r="2.5" fill="rgba(255,215,0,0.5)" />
+     </svg>
+    </div>
+    <div class="floral-corner" style="top: 0; right: 0; transform: scaleX(-1);">
+     <svg viewbox="0 0 120 120" fill="none"><path d="M10 60 Q30 20 60 10 Q40 30 35 55 Q30 40 10 60" fill="rgba(255,182,193,0.6)" /> <path d="M5 45 Q20 15 50 5 Q30 20 25 40 Q18 28 5 45" fill="rgba(219,112,147,0.5)" /> <path d="M15 75 Q35 45 70 20 Q50 40 45 60 Q38 50 15 75" fill="rgba(255,105,180,0.4)" /> <circle cx="20" cy="35" r="3" fill="rgba(255,215,0,0.7)" /> <circle cx="35" cy="25" r="2" fill="rgba(255,215,0,0.6)" /> <circle cx="28" cy="50" r="2.5" fill="rgba(255,215,0,0.5)" />
+     </svg>
+    </div>
+    <div class="floral-corner" style="bottom: 0; left: 0; transform: rotate(180deg) scaleX(-1);">
+     <svg viewbox="0 0 120 120" fill="none"><path d="M10 60 Q30 20 60 10 Q40 30 35 55 Q30 40 10 60" fill="rgba(255,182,193,0.6)" /> <path d="M5 45 Q20 15 50 5 Q30 20 25 40 Q18 28 5 45" fill="rgba(219,112,147,0.5)" /> <path d="M15 75 Q35 45 70 20 Q50 40 45 60 Q38 50 15 75" fill="rgba(255,105,180,0.4)" /> <circle cx="20" cy="35" r="3" fill="rgba(255,215,0,0.7)" /> <circle cx="35" cy="25" r="2" fill="rgba(255,215,0,0.6)" /> <circle cx="28" cy="50" r="2.5" fill="rgba(255,215,0,0.5)" />
+     </svg>
+    </div>
+    <div class="floral-corner" style="bottom: 0; right: 0; transform: rotate(180deg);">
+     <svg viewbox="0 0 120 120" fill="none"><path d="M10 60 Q30 20 60 10 Q40 30 35 55 Q30 40 10 60" fill="rgba(255,182,193,0.6)" /> <path d="M5 45 Q20 15 50 5 Q30 20 25 40 Q18 28 5 45" fill="rgba(219,112,147,0.5)" /> <path d="M15 75 Q35 45 70 20 Q50 40 45 60 Q38 50 15 75" fill="rgba(255,105,180,0.4)" /> <circle cx="20" cy="35" r="3" fill="rgba(255,215,0,0.7)" /> <circle cx="35" cy="25" r="2" fill="rgba(255,215,0,0.6)" /> <circle cx="28" cy="50" r="2.5" fill="rgba(255,215,0,0.5)" />
+     </svg>
+    </div><!-- Decorative Elements -->
+    <div class="absolute top-16 left-1/2 -translate-x-1/2 envelope-float" style="filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));">
+     <svg width="60" height="50" viewbox="0 0 60 50" fill="none"><rect x="2" y="10" width="56" height="38" rx="4" fill="rgba(255,248,250,0.9)" stroke="rgba(219,112,147,0.5)" stroke-width="2" /> <path d="M2 14 L30 32 L58 14" stroke="rgba(219,112,147,0.6)" stroke-width="2" fill="none" /> <path d="M30 5 L37 15 L30 12 L23 15 Z" fill="#ff69b4" />
+     </svg>
+    </div><!-- Ribbon Decorations -->
+    <div class="absolute top-1/4 left-8 ribbon-sway opacity-70">
+     <svg width="30" height="50" viewbox="0 0 30 50"><path d="M15 0 Q20 15 15 25 Q10 35 15 50" stroke="#ffd700" stroke-width="3" fill="none" opacity="0.6" /> <path d="M10 20 Q15 25 20 20" stroke="#ffd700" stroke-width="2" fill="none" opacity="0.5" />
+     </svg>
+    </div>
+    <div class="absolute top-1/3 right-10 ribbon-sway opacity-70" style="animation-delay: -1.5s;">
+     <svg width="25" height="40" viewbox="0 0 25 40"><path d="M12 0 Q17 10 12 20 Q7 30 12 40" stroke="#ffb6c1" stroke-width="3" fill="none" />
+     </svg>
+    </div><!-- Main Content -->
+    <div class="relative z-10 flex flex-col items-center text-center px-6"><!-- Large Heart Icon -->
+     <div class="mb-6 relative">
+      <svg width="100" height="90" viewbox="0 0 100 90" class="drop-shadow-lg" style="filter: drop-shadow(0 0 20px rgba(255,105,180,0.5));"><defs>
+        <lineargradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+         <stop offset="0%" style="stop-color:#ff69b4" />
+         <stop offset="50%" style="stop-color:#ff1493" />
+         <stop offset="100%" style="stop-color:#c71585" />
+        </lineargradient>
+        <filter id="glow">
+         <fegaussianblur stddeviation="3" result="coloredBlur" />
+         <femerge>
+          <femergenode in="coloredBlur" />
+          <femergenode in="SourceGraphic" />
+         </femerge>
+        </filter>
+       </defs> <path d="M50 85 C20 55 0 35 0 20 C0 5 15 0 25 0 C35 0 45 10 50 20 C55 10 65 0 75 0 C85 0 100 5 100 20 C100 35 80 55 50 85Z" fill="url(#heartGrad)" filter="url(#glow)" /> <path d="M50 75 C25 50 10 35 10 22 C10 12 20 8 28 8 C36 8 44 15 50 22" fill="rgba(255,255,255,0.2)" />
+      </svg><!-- Sparkles around heart -->
+      <div class="sparkle absolute -top-2 -right-2" style="background: #ffd700; animation-delay: 0s;"></div>
+      <div class="sparkle absolute top-1/4 -left-4" style="background: #fff; animation-delay: 0.5s;"></div>
+      <div class="sparkle absolute -bottom-1 right-1/4" style="background: #ffb6c1; animation-delay: 1s;"></div>
+     </div><!-- Title -->
+     <h1 class="title-font text-3xl md:text-4xl font-semibold mb-3 drop-shadow-lg" id="cover-title" style="color: #fff5f7; text-shadow: 0 2px 10px rgba(199,21,133,0.4);">A Special Message</h1>
+     <p class="body-font text-base mb-8 opacity-90" style="color: #fff0f5;">Just for you 💕</p><!-- CTA Button -->
+     <div class="relative"><!-- Pulse Rings -->
+      <div class="pulse-ring absolute inset-0" style="border: 2px solid rgba(255,182,193,0.4);"></div>
+      <div class="pulse-ring absolute inset-0" style="border: 2px solid rgba(255,182,193,0.3); animation-delay: 0.5s;"></div>
+      <div class="pulse-ring absolute inset-0" style="border: 2px solid rgba(255,182,193,0.2); animation-delay: 1s;"></div><button class="glow-button body-font relative z-10" id="open-button" style="background: linear-gradient(135deg, #ff69b4 0%, #ff1493 50%, #db7093 100%); color: #fff;"> <!-- Button Sparkles --> <span class="button-sparkle absolute -top-1 left-1/4" style="background: #ffd700; animation-delay: 0s;"></span> <span class="button-sparkle absolute -bottom-1 right-1/4" style="background: #fff; animation-delay: 0.75s;"></span> <span class="button-sparkle absolute top-1/2 -right-1" style="background: #ffb6c1; animation-delay: 1.5s;"></span> <span id="button-text">Tap to Open 💖</span> </button>
+     </div><!-- Small decorative text -->
+     <p class="body-font text-xs mt-6 opacity-70" style="color: #fff0f5;">✨ Click to reveal your message ✨</p>
+    </div>
+   </div><!-- Message Page -->
+   <div class="message-page" id="message-page"><!-- Gradient Background -->
+    <div class="absolute inset-0" id="message-bg" style="background: linear-gradient(165deg, #fff5f7 0%, #ffd1dc 30%, #ffb6c1 60%, #f8a4b8 100%);"></div><!-- Clouds -->
+    <div class="cloud" style="top: 5%; left: 10%; width: 200px; height: 80px;"></div>
+    <div class="cloud" style="top: 15%; right: 5%; width: 150px; height: 60px; animation-delay: -10s;"></div>
+    <div class="cloud" style="bottom: 10%; left: 20%; width: 180px; height: 70px; animation-delay: -5s;"></div><!-- Falling Petals Container -->
+    <div id="petals-container"></div><!-- Sparkles -->
+    <div id="message-sparkles"></div><!-- Decorative Stickers -->
+    <div class="absolute top-6 left-6 opacity-80" style="transform: rotate(-15deg);">
+     <svg width="40" height="40" viewbox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="rgba(255,182,193,0.6)" stroke="rgba(219,112,147,0.4)" stroke-width="2" /> <path d="M20 10 L22 18 L30 18 L24 23 L26 31 L20 26 L14 31 L16 23 L10 18 L18 18 Z" fill="#ffd700" opacity="0.8" />
+     </svg>
+    </div>
+    <div class="absolute top-20 right-8 opacity-70" style="transform: rotate(10deg);">
+     <svg width="35" height="30" viewbox="0 0 35 30"><path d="M17.5 28 C7 18 0 12 0 6 C0 2 5 0 8.5 0 C12 0 15 4 17.5 8 C20 4 23 0 26.5 0 C30 0 35 2 35 6 C35 12 28 18 17.5 28Z" fill="#ff69b4" opacity="0.7" />
+     </svg>
+    </div>
+    <div class="absolute bottom-24 left-8 opacity-70 envelope-float">
+     <svg width="45" height="35" viewbox="0 0 45 35"><rect x="2" y="8" width="41" height="25" rx="3" fill="#fff5f7" stroke="#db7093" stroke-width="1.5" /> <path d="M2 11 L22.5 22 L43 11" stroke="#db7093" stroke-width="1.5" fill="none" /> <circle cx="22.5" cy="6" r="5" fill="#ff69b4" opacity="0.8" />
+     </svg>
+    </div>
+    <div class="absolute bottom-16 right-6 opacity-60 ribbon-sway">
+     <svg width="50" height="60" viewbox="0 0 50 60"><ellipse cx="25" cy="15" rx="20" ry="12" fill="none" stroke="#ffd700" stroke-width="2" /> <path d="M15 25 Q10 40 5 55" stroke="#ffd700" stroke-width="3" fill="none" /> <path d="M35 25 Q40 40 45 55" stroke="#ffd700" stroke-width="3" fill="none" /> <circle cx="25" cy="15" r="6" fill="#ff69b4" />
+     </svg>
+    </div><!-- Glass Card -->
+    <div class="glass-card relative z-10 max-w-sm w-full mx-4 p-6 md:p-8"><!-- Card Glow Effect -->
+     <div class="absolute -inset-1 rounded-3xl opacity-50" style="background: linear-gradient(135deg, rgba(255,182,193,0.3), rgba(255,105,180,0.2)); filter: blur(10px);"></div>
+     <div class="relative"><!-- Top Decorative Border -->
+      <div class="flex justify-center mb-4">
+       <svg width="120" height="20" viewbox="0 0 120 20"><path d="M0 10 Q30 0 60 10 Q90 20 120 10" stroke="rgba(219,112,147,0.4)" stroke-width="1" fill="none" /> <circle cx="60" cy="10" r="4" fill="#ff69b4" /> <circle cx="40" cy="8" r="2" fill="#ffb6c1" /> <circle cx="80" cy="8" r="2" fill="#ffb6c1" />
+       </svg>
+      </div><!-- Title -->
+      <h2 class="title-font text-2xl md:text-3xl font-semibold text-center mb-2 italic" id="message-title" style="color: #c71585; text-shadow: 0 1px 3px rgba(199,21,133,0.2);">Happy Valentine's Day, My Dear Friend 💕</h2><!-- Heart Divider -->
+      <div class="heart-divider">
+       <div class="divider-line"></div>
+       <svg width="16" height="14" viewbox="0 0 16 14"><path d="M8 13 C3 8 0 5 0 3 C0 1 2 0 4 0 C5.5 0 7 1 8 2.5 C9 1 10.5 0 12 0 C14 0 16 1 16 3 C16 5 13 8 8 13Z" fill="#db7093" />
+       </svg>
+       <div class="divider-line"></div>
+      </div><!-- Message Content -->
+      <div class="body-font text-center space-y-4 mb-6" style="color: #8b4560;">
+       <p class="text-sm md:text-base leading-relaxed" id="message-content">On this beautiful day of love, I want you to know how much our friendship means to me. You bring so much joy, laughter, and warmth into my life.</p>
+       <p class="text-sm md:text-base leading-relaxed">May your heart be filled with all the love and happiness you deserve. You are cherished more than words can express! 🌹</p>
+      </div><!-- Signature Section -->
+      <div class="text-center mb-4">
+       <p class="title-font text-lg italic" id="signature" style="color: #db7093;">With all my love,</p>
+       <p class="body-font text-sm mt-1" style="color: #c08090;">Your Friend 💝</p>
+      </div><!-- Bottom Decorative Border -->
+      <div class="flex justify-center">
+       <svg width="80" height="30" viewbox="0 0 80 30"><path d="M10 15 Q25 5 40 15 Q55 25 70 15" stroke="rgba(219,112,147,0.3)" stroke-width="1" fill="none" /> <path d="M40 5 L42 12 L49 12 L44 16 L46 23 L40 19 L34 23 L36 16 L31 12 L38 12 Z" fill="rgba(255,215,0,0.5)" transform="scale(0.6) translate(35, 5)" />
+       </svg>
+      </div><!-- Floral Corners on Card -->
+      <div class="absolute -top-2 -left-2 opacity-60">
+       <svg width="40" height="40" viewbox="0 0 40 40"><circle cx="10" cy="10" r="6" fill="rgba(255,182,193,0.6)" /> <circle cx="18" cy="8" r="4" fill="rgba(255,105,180,0.5)" /> <circle cx="8" cy="18" r="4" fill="rgba(219,112,147,0.4)" />
+       </svg>
+      </div>
+      <div class="absolute -top-2 -right-2 opacity-60">
+       <svg width="40" height="40" viewbox="0 0 40 40"><circle cx="30" cy="10" r="6" fill="rgba(255,182,193,0.6)" /> <circle cx="22" cy="8" r="4" fill="rgba(255,105,180,0.5)" /> <circle cx="32" cy="18" r="4" fill="rgba(219,112,147,0.4)" />
+       </svg>
+      </div>
+      <div class="absolute -bottom-2 -left-2 opacity-60">
+       <svg width="40" height="40" viewbox="0 0 40 40"><circle cx="10" cy="30" r="6" fill="rgba(255,182,193,0.6)" /> <circle cx="18" cy="32" r="4" fill="rgba(255,105,180,0.5)" /> <circle cx="8" cy="22" r="4" fill="rgba(219,112,147,0.4)" />
+       </svg>
+      </div>
+      <div class="absolute -bottom-2 -right-2 opacity-60">
+       <svg width="40" height="40" viewbox="0 0 40 40"><circle cx="30" cy="30" r="6" fill="rgba(255,182,193,0.6)" /> <circle cx="22" cy="32" r="4" fill="rgba(255,105,180,0.5)" /> <circle cx="32" cy="22" r="4" fill="rgba(219,112,147,0.4)" />
+       </svg>
+      </div>
+     </div>
+    </div><!-- Bottom Decoration -->
+    <div class="absolute bottom-4 left-1/2 -translate-x-1/2 body-font text-xs opacity-60" style="color: #a06070;">
+     Made with 💖
+    </div>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      recipient_name: "My Dear Friend",
+      main_message: "On this beautiful day of love, I want you to know how much our friendship means to me. You bring so much joy, laughter, and warmth into my life.",
+      signature: "With all my love,",
+      primary_color: "#c71585",
+      secondary_color: "#ff69b4",
+      background_color: "#ffd1dc",
+      text_color: "#8b4560",
+      accent_color: "#ffd700",
+      font_family: "Cormorant Garamond",
+      font_size: 16
+    };
+
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          // Update title
+          const messageTitle = document.getElementById('message-title');
+          if (messageTitle) {
+            const recipientName = config.recipient_name || defaultConfig.recipient_name;
+            messageTitle.textContent = `Happy Valentine's Day, ${recipientName} 💕`;
+            messageTitle.style.color = config.primary_color || defaultConfig.primary_color;
+            const customFont = config.font_family || defaultConfig.font_family;
+            messageTitle.style.fontFamily = `${customFont}, serif`;
+          }
+          
+          // Update message content
+          const messageContent = document.getElementById('message-content');
+          if (messageContent) {
+            messageContent.textContent = config.main_message || defaultConfig.main_message;
+            messageContent.style.color = config.text_color || defaultConfig.text_color;
+            const baseSize = config.font_size || defaultConfig.font_size;
+            messageContent.style.fontSize = `${baseSize}px`;
+          }
+          
+          // Update signature
+          const signature = document.getElementById('signature');
+          if (signature) {
+            signature.textContent = config.signature || defaultConfig.signature;
+            signature.style.color = config.secondary_color || defaultConfig.secondary_color;
+          }
+          
+          // Update cover title
+          const coverTitle = document.getElementById('cover-title');
+          if (coverTitle) {
+            const customFont = config.font_family || defaultConfig.font_family;
+            coverTitle.style.fontFamily = `${customFont}, serif`;
+          }
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_color || defaultConfig.secondary_color,
+              set: (value) => {
+                config.secondary_color = value;
+                window.elementSdk.setConfig({ secondary_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                config.primary_color = value;
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            },
+            {
+              get: () => config.accent_color || defaultConfig.accent_color,
+              set: (value) => {
+                config.accent_color = value;
+                window.elementSdk.setConfig({ accent_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["recipient_name", config.recipient_name || defaultConfig.recipient_name],
+          ["main_message", config.main_message || defaultConfig.main_message],
+          ["signature", config.signature || defaultConfig.signature]
+        ])
+      });
+    }
+
+    // Page transition
+    const coverPage = document.getElementById('cover-page');
+    const messagePage = document.getElementById('message-page');
+    const openButton = document.getElementById('open-button');
+
+    openButton.addEventListener('click', () => {
+      coverPage.classList.add('hidden');
+      messagePage.classList.add('visible');
+    });
+
+    // Create bokeh lights
+    const bokehContainer = document.getElementById('bokeh-container');
+    const bokehColors = ['rgba(255,255,255,0.3)', 'rgba(255,182,193,0.4)', 'rgba(255,218,233,0.35)', 'rgba(255,105,180,0.25)'];
+    
+    for (let i = 0; i < 15; i++) {
+      const bokeh = document.createElement('div');
+      bokeh.className = 'bokeh';
+      bokeh.style.cssText = `
+        left: ${Math.random() * 100}%;
+        top: ${Math.random() * 100}%;
+        width: ${20 + Math.random() * 40}px;
+        height: ${20 + Math.random() * 40}px;
+        background: ${bokehColors[Math.floor(Math.random() * bokehColors.length)]};
+        animation-delay: ${Math.random() * -8}s;
+        animation-duration: ${6 + Math.random() * 4}s;
+      `;
+      bokehContainer.appendChild(bokeh);
+    }
+
+    // Create gold sparkles
+    const goldSparkles = document.getElementById('gold-sparkles');
+    for (let i = 0; i < 20; i++) {
+      const sparkle = document.createElement('div');
+      sparkle.className = 'gold-accent';
+      sparkle.style.cssText = `
+        left: ${Math.random() * 100}%;
+        top: ${Math.random() * 100}%;
+        background: #ffd700;
+        animation-delay: ${Math.random() * -3}s;
+      `;
+      goldSparkles.appendChild(sparkle);
+    }
+
+    // Create floating hearts
+    const heartsContainer = document.getElementById('floating-hearts');
+    const heartSVG = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+    const heartColors = ['#ff69b4', '#ff1493', '#db7093', '#ffb6c1', '#ff85a2'];
+    
+    for (let i = 0; i < 12; i++) {
+      const heart = document.createElement('div');
+      heart.className = 'floating-heart';
+      heart.innerHTML = heartSVG;
+      heart.style.cssText = `
+        left: ${Math.random() * 100}%;
+        width: ${15 + Math.random() * 20}px;
+        color: ${heartColors[Math.floor(Math.random() * heartColors.length)]};
+        animation-duration: ${8 + Math.random() * 6}s;
+        animation-delay: ${Math.random() * -14}s;
+      `;
+      heartsContainer.appendChild(heart);
+    }
+
+    // Create falling petals
+    const petalsContainer = document.getElementById('petals-container');
+    for (let i = 0; i < 15; i++) {
+      const petal = document.createElement('div');
+      petal.className = 'petal';
+      petal.style.cssText = `
+        left: ${Math.random() * 100}%;
+        animation-duration: ${10 + Math.random() * 8}s;
+        animation-delay: ${Math.random() * -18}s;
+        transform: rotate(${Math.random() * 360}deg);
+      `;
+      petalsContainer.appendChild(petal);
+    }
+
+    // Create message page sparkles
+    const messageSparkles = document.getElementById('message-sparkles');
+    for (let i = 0; i < 25; i++) {
+      const sparkle = document.createElement('div');
+      sparkle.className = 'sparkle';
+      sparkle.style.cssText = `
+        left: ${Math.random() * 100}%;
+        top: ${Math.random() * 100}%;
+        background: ${Math.random() > 0.5 ? '#ffd700' : '#fff'};
+        animation-delay: ${Math.random() * -2}s;
+        animation-duration: ${1.5 + Math.random()}s;
+      `;
+      messageSparkles.appendChild(sparkle);
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ccba3d7b2f2107f',t:'MTc3MDg5NDYzMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
